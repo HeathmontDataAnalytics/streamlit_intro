@@ -142,7 +142,7 @@ st.dataframe(df)
       <p>Remember:</p>
       <ul>
         <li>The uploader's <code>type=</code> list needs both endings: <code>"csv"</code> and <code>"xlsx"</code>.</li>
-        <li><code>.endswith(".xlsx")</code> checks how some text ends. <code>pd.read_excel()</code> from exercise 2 reads Excel files.</li>
+        <li><code>.endswith(".xlsx")</code> checks how some text ends; add <code>.lower()</code> first so <code>.XLSX</code> works too. <code>pd.read_excel()</code> from exercise 2 reads Excel files.</li>
         <li>An <code>else:</code> line lines up with its <code>if</code>, and both end with a colon.</li>
         <li><code>st.columns(3)</code> and <code>col1.metric()</code> from exercise 3 make the overview row. <code>len(df.columns)</code> counts the columns.</li>
       </ul>
@@ -150,7 +150,7 @@ st.dataframe(df)
     </div>
     <div class="hint-blanks">
       <pre><code># Read Excel or CSV, depending on the file's name
-if uploaded.name.____(".xlsx"):
+if uploaded.name.lower().____(".xlsx"):
     df = pd.____(uploaded)
 ____:
     df = pd.read_csv(uploaded)
@@ -161,7 +161,7 @@ st.write("File:", uploaded.name)
 col1, col2, col3 = st.columns(3)
 col1.metric("Rows", ____(df))
 col2.metric("Columns", len(df.____))
-col3.metric("Missing values", int(df.isna().sum().sum()))</code></pre>
+col3.metric("Missing values", df.isna().sum().sum())</code></pre>
     </div>
   </div>
   <div class="expect">
@@ -186,7 +186,7 @@ if uploaded is None:
     st.stop()
 
 # Read Excel or CSV, depending on the file's name
-if uploaded.name.endswith(".xlsx"):
+if uploaded.name.lower().endswith(".xlsx"):
     df = pd.read_excel(uploaded)
 else:
     df = pd.read_csv(uploaded)
@@ -197,7 +197,7 @@ st.write("File:", uploaded.name)
 col1, col2, col3 = st.columns(3)
 col1.metric("Rows", len(df))
 col2.metric("Columns", len(df.columns))
-col3.metric("Missing values", int(df.isna().sum().sum()))
+col3.metric("Missing values", df.isna().sum().sum())
 
 # The whole table
 st.dataframe(df)
@@ -279,7 +279,7 @@ if uploaded is None:
     st.stop()
 
 # Read Excel or CSV, depending on the file's name
-if uploaded.name.endswith(".xlsx"):
+if uploaded.name.lower().endswith(".xlsx"):
     df = pd.read_excel(uploaded)
 else:
     df = pd.read_csv(uploaded)
@@ -290,7 +290,7 @@ st.write("File:", uploaded.name)
 col1, col2, col3 = st.columns(3)
 col1.metric("Rows", len(df))
 col2.metric("Columns", len(df.columns))
-col3.metric("Missing values", int(df.isna().sum().sum()))
+col3.metric("Missing values", df.isna().sum().sum())
 
 # The whole table
 st.dataframe(df)
@@ -374,8 +374,8 @@ if chart_type == "Scatter":
     </div>
   </div>
   <div class="expect">
-    <p>With <code>weather.csv</code>, choose <strong>Line</strong> and colour by <strong>city</strong>: four smooth lines, one per city.</p>
-    <p>Choose <code>month</code> on the x axis, tick <em>Average…</em> and choose <strong>Bar</strong>: 12 bars showing the average maximum temperature in each month.</p>
+    <p>With <code>weather.csv</code>, choose <strong>Line</strong> and colour by <strong>city</strong>: four separate lines, one per city.</p>
+    <p>Choose <code>month</code> on the x axis, tick <em>Average…</em> and choose <strong>Bar</strong>: 12 bars showing the average maximum temperature in each month. The months are in alphabetical order, because <code>month</code> is text.</p>
   </div>
   <script type="text/x-python" class="solution">
 # Libraries this app uses
@@ -396,7 +396,7 @@ if uploaded is None:
     st.stop()
 
 # Read Excel or CSV, depending on the file's name
-if uploaded.name.endswith(".xlsx"):
+if uploaded.name.lower().endswith(".xlsx"):
     df = pd.read_excel(uploaded)
 else:
     df = pd.read_csv(uploaded)
@@ -407,7 +407,7 @@ st.write("File:", uploaded.name)
 col1, col2, col3 = st.columns(3)
 col1.metric("Rows", len(df))
 col2.metric("Columns", len(df.columns))
-col3.metric("Missing values", int(df.isna().sum().sum()))
+col3.metric("Missing values", df.isna().sum().sum())
 
 # The whole table
 st.dataframe(df)
@@ -515,7 +515,7 @@ if uploaded is None:
     st.stop()
 
 # Read Excel or CSV, depending on the file's name
-if uploaded.name.endswith(".xlsx"):
+if uploaded.name.lower().endswith(".xlsx"):
     df = pd.read_excel(uploaded)
 else:
     df = pd.read_csv(uploaded)
@@ -526,7 +526,7 @@ st.write("File:", uploaded.name)
 col1, col2, col3 = st.columns(3)
 col1.metric("Rows", len(df))
 col2.metric("Columns", len(df.columns))
-col3.metric("Missing values", int(df.isna().sum().sum()))
+col3.metric("Missing values", df.isna().sum().sum())
 
 # Only number columns can go on the y axis
 number_columns = df.select_dtypes("number").columns.tolist()

@@ -1051,7 +1051,15 @@ function loadFailed(err, cdnProblem) {
       : "Something went wrong while starting Python. Try again; if it keeps happening, reload the page or try another browser.");
   box.append(
     el("details", {}, el("summary", {}, "Show the technical details"), el("pre", {}, String(err?.stack || err?.message || err))),
-    el("div", { class: "btn-row" }, el("button", { class: "btn btn-small", type: "button", onclick: () => restartPython(true) }, "Try again")),
+    el("div", { class: "btn-row" }, el("button", { class: "btn btn-small", type: "button", onclick: () => {
+      // A failed module import stays failed for the life of the page, so reload.
+      if (cdnProblem) {
+        persist();
+        location.reload();
+      } else {
+        restartPython(true);
+      }
+    } }, "Try again")),
   );
 }
 

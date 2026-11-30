@@ -326,14 +326,16 @@ st.plotly_chart(fig)
       <li><strong>Colour by</strong> a column, so each city (or house, or type) gets its own colour and its own line. The first option, <em>(none)</em>, means no colour.</li>
       <li><strong>Average</strong> the y values for each x value. For example, the average <code>max_temp</code> for each <code>month</code>.</li>
     </ul>
+    <p>Too many different colours can make a chart slow. If the chosen column has more than 20 different values, warn the user and draw without colour.</p>
     <p>Averaging makes a new, smaller table with just two columns, so there's nothing left to colour by. In that case, set the colour back to <code>None</code>.</p>
   </div>
-  <div class="new-in-step" data-items="list-joining" data-review="none and-or-not comparisons groupby chart-options">
+  <div class="new-in-step" data-items="list-joining nunique" data-review="none elif and-or-not comparisons groupby chart-options message-boxes">
     <div class="why" data-item="list-joining"><p>Put <em>(none)</em> in front of the column names in the <em>Colour by</em> menu.</p></div>
+    <div class="why" data-item="nunique"><p>Check how many different values the chosen colour column has.</p></div>
   </div>
   <div class="task">
     <ol>
-      <li>Add a <em>Colour by</em> selectbox with <code>["(none)"] + df.columns.tolist()</code> as its options. Set <code>colour</code> to <code>None</code> if the choice is <code>"(none)"</code>, and to the chosen column otherwise.</li>
+      <li>Add a <em>Colour by</em> selectbox with <code>["(none)"] + df.columns.tolist()</code> as its options. Set <code>colour</code> to <code>None</code> if the choice is <code>"(none)"</code>. If the chosen column has more than 20 different values, show a warning and set <code>colour</code> to <code>None</code>. Otherwise, set it to the chosen column.</li>
       <li>Add a checkbox <em>Average the y values for each x value</em>.</li>
       <li>Make <code>plot_df = df</code>. If the box is ticked, replace it with the averages and set <code>colour</code> to <code>None</code>.</li>
       <li>Use <code>plot_df</code> and <code>color=colour</code> in all three chart functions, and add an f-string title.</li>
@@ -345,6 +347,7 @@ st.plotly_chart(fig)
       <ul>
         <li>Two lists join with <code>+</code>, so <code>["(none)"] + df.columns.tolist()</code> puts <em>(none)</em> first.</li>
         <li><code>None</code> (no quotes) means "nothing". Giving Plotly <code>color=None</code> means no colour.</li>
+        <li><code>df[colour_choice].nunique()</code> counts different values. Use <code>elif</code> to check whether the count is greater than 20, and <code>st.warning()</code> to explain why the chart has no colour.</li>
         <li><code>groupby(...)[...].mean().reset_index()</code> works like the <code>groupby</code> in exercise 2, but with the variables <code>x_col</code> and <code>y_col</code> instead of column names in quotes.</li>
         <li>Add <code>color=</code> and <code>title=</code> to each of the three chart functions.</li>
       </ul>
@@ -356,6 +359,9 @@ average = st.checkbox("____")
 
 # No colour, or colour by the chosen column
 if colour_choice == "____":
+    colour = ____
+elif df[colour_choice].____() &gt; ____:
+    st.warning("Too many different values to colour by. Choose a column with 20 or fewer.")
     colour = ____
 else:
     colour = ____
@@ -375,6 +381,7 @@ if chart_type == "Scatter":
   </div>
   <div class="expect">
     <p>With <code>weather.csv</code>, choose <strong>Line</strong> and colour by <strong>city</strong>: four smooth lines, one per city.</p>
+    <p>Colour by <strong>date</strong>: a warning appears and the chart is drawn without colour.</p>
     <p>Choose <code>month</code> on the x axis, tick <em>Average…</em> and choose <strong>Bar</strong>: 12 bars showing the average maximum temperature in each month.</p>
   </div>
   <script type="text/x-python" class="solution">
@@ -427,6 +434,9 @@ average = st.checkbox("Average the y values for each x value")
 
 # No colour, or colour by the chosen column
 if colour_choice == "(none)":
+    colour = None
+elif df[colour_choice].nunique() > 20:
+    st.warning("Too many different values to colour by. Choose a column with 20 or fewer.")
     colour = None
 else:
     colour = colour_choice
@@ -545,6 +555,9 @@ with st.sidebar:
 
 # No colour, or colour by the chosen column
 if colour_choice == "(none)":
+    colour = None
+elif df[colour_choice].nunique() > 20:
+    st.warning("Too many different values to colour by. Choose a column with 20 or fewer.")
     colour = None
 else:
     colour = colour_choice

@@ -1039,6 +1039,17 @@ export const CONCEPTS = {
       ${example("Put an extra option first:", `options = ["(none)"] + rain.columns.tolist()\nst.write(options)`, "<code>\"(none)\"</code>, <code>\"day\"</code>, <code>\"city\"</code>, <code>\"rain_mm\"</code>.")}
       ${watch(["Both sides must be lists. To add one item, put it in its own list: <code>[\"(none)\"]</code>."])}`,
   },
+  nunique: {
+    name: ".nunique()",
+    kind: "pandas",
+    at: [4, 4],
+    summary: "Counts the different values in a column.",
+    body: `
+      <p>Counts each different value in a column once, even if it appears in several rows.</p>
+      ${parts("How to use it", [['df["column"].nunique()', "The number of different, non-empty values in the column."]])}
+      ${example("How many different cities are in <code>rain</code>?", `st.write(rain["city"].nunique())`, "2: Perth and Hobart.")}
+      ${watch(["Empty cells are not counted. Keep the parentheses after <code>nunique</code>."])}`,
+  },
 };
 
 /** Headings for the Function reference. */

@@ -833,7 +833,10 @@ export const CONCEPTS = {
       ])}
       ${example("Run some lines only when a box is <em>not</em> ticked:", `include_perth = st.checkbox("Include Perth", value=True)\nif not include_perth:\n    rain = rain[rain["city"] != "Perth"]\nst.dataframe(rain)`)}
       ${example("Two conditions at once:", `rain_mm = 12\nwindy = True\nif rain_mm > 10 and windy:\n    st.write("Stormy!")`, "Stormy!")}
-      ${watch(["Inside pandas square brackets these words don't work on whole columns. To combine filters, filter one step at a time, as in these exercises."])}`,
+      ${watch([
+        "Inside pandas square brackets these words don't work on whole columns. To combine filters, filter one step at a time, as in these exercises.",
+        "A checkbox is one <code>True</code>/<code>False</code> value, but a pandas column has a value for each row. To keep rows where a True/False column is False, use <code>df[df[\"flag\"] == False]</code>: <code>==</code> compares each row. Use <code>== True</code> to keep the True rows.",
+      ])}`,
   },
   "f-strings": {
     name: "f-strings",

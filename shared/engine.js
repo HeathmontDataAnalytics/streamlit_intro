@@ -12,17 +12,18 @@ import { CONCEPTS, CONCEPT_ORDER, EXERCISE_NAMES } from "./concepts.js";
 
 const STLITE_VERSION = "1.12.2";
 const STLITE_BASE = `https://cdn.jsdelivr.net/npm/@stlite/browser@${STLITE_VERSION}/build/`;
-const REQUIREMENTS = ["pandas", "plotly", "openpyxl"];
+// Defaults; an exercise can narrow them with "requirements" and "preload"
+// (module names the welcome app imports) in its page config.
+const DEFAULT_REQUIREMENTS = ["pandas", "plotly", "openpyxl"];
+const DEFAULT_PRELOAD = ["pandas", "plotly.express"];
 const PIP_LINE = "pip install streamlit pandas plotly openpyxl";
 const STORAGE_PREFIX = "streamlit-beginnings:";
 const SETTINGS_KEY = STORAGE_PREFIX + "settings"; // shared by all exercises
 
 // The first app stlite runs. It is never shown to students as code: it says
 // Python is ready and imports the heavy packages so the first real run is quick.
-const WELCOME_APP = `import streamlit as st
-import pandas
-import plotly.express
-
+const welcomeApp = (modules) => `import streamlit as st
+${modules.map((m) => `import ${m}\n`).join("")}
 st.info("Python is ready. Press **Run** to see your app.")
 `;
 
@@ -966,13 +967,13 @@ async function startPython({ autorun }) {
   const mountPoint = el("div", { class: "stlite-mount" });
   ui.appHost.replaceChildren(mountPoint);
 
-  const files = { "app.py": WELCOME_APP };
+  const files = { "app.py": welcomeApp(cfg.preload || DEFAULT_PRELOAD) };
   for (const d of allDatasets) files[d.path] = { url: new URL(d.url, location.href).href };
 
   try {
     py.controller = stlite.mount({
       entrypoint: "app.py",
-      requirements: REQUIREMENTS,
+      requirements: cfg.requirements || DEFAULT_REQUIREMENTS,
       files,
       streamlitConfig: {
         "server.runOnSave": true,

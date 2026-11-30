@@ -1092,6 +1092,10 @@ async function run() {
   } catch (err) {
     console.error(err);
     py.running = false;
+    clearTimeout(py.stuckTimer);
+    ui.runBtn.textContent = "▶ Run";
+    setStatus("error", "Python: couldn't run your code");
+    if (py.firstRunPending) finishLoading();
     showMessage("err", "Couldn't send your code to Python", "Press Stop / restart Python and try again.");
     return;
   }

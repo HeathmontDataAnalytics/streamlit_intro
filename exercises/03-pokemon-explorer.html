@@ -478,7 +478,8 @@ st.dataframe(filtered, hide_index=True)
       <li>Move the filter widgets (type, minimum total, generations, legendary) into <code>with st.sidebar:</code>, under a header <em>Filters</em>.</li>
       <li>After filtering, if <code>len(filtered) == 0</code>, show a warning and call <code>st.stop()</code>.</li>
       <li>Replace the <em>Pokémon that match</em> line with three metrics in columns: the number that match, their average <code>total</code> (rounded), and the name of the strongest one.</li>
-      <li>Put the two axis selectboxes side by side in two columns.</li>
+      <li>Remove the <em>Pokémon in the data</em> count and move the <em>Show all the data</em> checkbox and its table to the bottom, below the matching table.</li>
+      <li>Move the two axis selectboxes below the metrics and put them side by side in two columns.</li>
     </ol>
   </div>
   <div class="hint">
@@ -510,6 +511,8 @@ strongest = filtered.sort_values("____", ascending=False).iloc[____]
 
 # Headline numbers side by side
 col1, col2, col3 = st.columns(____)
+
+# How many Pokémon match the filters
 col1.metric("Pokémon", len(filtered))
 col2.metric("Average total", round(filtered["total"].____()))
 col3.metric("Strongest", strongest["____"])
@@ -538,7 +541,11 @@ df = pd.read_csv("data/pokemon.csv")
 
 # The options to choose from, in order
 types = sorted(df["type1"].unique().tolist())
+
+# Generations to choose from, and a legendary checkbox
 generations = sorted(df["generation"].unique().tolist())
+
+# Let the user choose a stat for each axis
 stats = ["hp", "attack", "defense", "sp_attack", "sp_defense", "speed", "total"]
 
 # Filters in the sidebar: each widget returns a choice
@@ -566,6 +573,8 @@ strongest = filtered.sort_values("total", ascending=False).iloc[0]
 
 # Headline numbers side by side
 col1, col2, col3 = st.columns(3)
+
+# How many Pokémon match the filters
 col1.metric("Pokémon", len(filtered))
 col2.metric("Average total", round(filtered["total"].mean()))
 col3.metric("Strongest", strongest["name"])

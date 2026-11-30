@@ -612,6 +612,8 @@ house_colours = {
 
 # Add up the points for each house
 house_points = df.groupby("house")["points"].sum().reset_index().sort_values("points", ascending=False)
+
+# Bar chart of total points, one bar per house
 fig = px.bar(
     house_points,
     x="house",
@@ -625,6 +627,8 @@ fig = px.bar(
 
 # Add up the points for each year level and house
 year_points = df.groupby(["year_level", "house"])["points"].sum().reset_index()
+
+# Grouped bars: one bar per house in each year level
 fig2 = px.bar(
     year_points,
     x="year_level",
@@ -638,6 +642,8 @@ fig2 = px.bar(
 
 # Keep only the 100m results
 sprint = df[df["event"] == "100m"]
+
+# One dot per runner; hover to see their name
 fig3 = px.scatter(
     sprint,
     x="year_level",
@@ -648,6 +654,8 @@ fig3 = px.scatter(
     title="100m times by year level",
     labels={"year_level": "Year level", "result": "Time (seconds)", "house": "House"},
 )
+
+# Box plot: the spread of times in each year level
 fig4 = px.box(
     sprint,
     x="year_level",

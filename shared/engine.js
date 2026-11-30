@@ -691,6 +691,7 @@ function resetProgress() {
   store.clear();
   state.view = 0;
   state.done = [];
+  state.seen = [];
   codes.main = steps[0].start;
   codes.try = tryIt ? tryIt.start : "";
   activeBuffer = "main";

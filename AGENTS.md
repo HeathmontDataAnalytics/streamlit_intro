@@ -175,9 +175,13 @@ with a `____` left in, the engine gives a "There's still a blank" hint.
 
 - **stlite pin:** `STLITE_VERSION` (currently `1.12.2`). Upgrade by changing the
   constant, then re-run every exercise's checks (see Testing). The mount uses
-  `files` with absolute URLs for data, `requirements: ["pandas", "plotly",
-  "openpyxl"]`, `streamlitConfig: {"server.runOnSave": true,
-  "client.toolbarMode": "viewer"}`.
+  `files` with absolute URLs for data, `requirements` from the page config
+  (default `["pandas", "plotly", "openpyxl"]`; exercise 1 needs only pandas,
+  exercise 3 no openpyxl, exercise 4 all three for uploads), `streamlitConfig: {"server.runOnSave": true,
+  "client.toolbarMode": "viewer"}`. The optional `"preload"` config lists the
+  modules the welcome app imports (default `["pandas", "plotly.express"]`).
+  Each exercise `<head>` has `preconnect`/`modulepreload`/`preload` links for
+  stlite; their version must match `STLITE_VERSION`.
 - **Run** writes `app.py` with `controller.writeFile`; `server.runOnSave` makes
   Streamlit rerun. A trailing `# run N` comment makes every Run a real change.
 - **Run finished** is detected from the worker's messages: stlite forwards

@@ -65,8 +65,6 @@ const DF = [
   ["dropna", "dropna()", "Remove rows with empty cells"],
   ["select_dtypes", "select_dtypes(\"number\")", "Keep only some kinds of column"],
   ["iloc", "iloc[row]", "Pick a row by its position: iloc[0] is the first"],
-  ["mean", "mean()", "The average of each column"],
-  ["sum", "sum()", "The total of each column"],
   ["round", "round(decimals)", "Round the numbers"],
   ["to_csv", "to_csv(index=False)", "The table as CSV text"],
 ];

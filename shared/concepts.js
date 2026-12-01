@@ -6,7 +6,8 @@
 //
 // Entry fields:
 //   name     what the card is called (shown as code unless kind is an "idea")
-//   kind     "Streamlit", "pandas", "Plotly Express", "Python idea" or "Streamlit idea"
+//   kind     "Streamlit", "pandas", "Plotly Express", "Python", "Python idea",
+//            "pandas idea" or "Streamlit idea"
 //   at       [exercise, step] where it is first introduced
 //   summary  one line: what it is for
 //   body     HTML: what it does, how to use it, examples, watch out
@@ -67,16 +68,17 @@ export const CONCEPTS = {
     summary: "Adds almost anything to the page: text, numbers, lists or tables.",
     body: `
       <p>Streamlit's all-purpose command. Give it something and it works out how to show it: text appears as a paragraph, a number appears as a number, and a table appears as a table.</p>
-      <p>You can give it <strong>several things at once</strong>, separated by commas. They're shown side by side on one line, which is handy for a label and a value.</p>
+      <p>You can give it <strong>several things at once</strong>, separated by commas. Text and numbers are shown side by side on one line, which is handy for a label and a value.</p>
       ${parts("How to use it", [
         ["st.write(thing)", "Shows one thing."],
-        ["st.write(thing1, thing2, ...)", "Shows several things on one line, with a space between them."],
+        ["st.write(thing1, thing2, ...)", "Shows text and numbers on one line, with a space between them."],
       ])}
       ${example("One thing:", `st.write("Welcome to the rainfall tracker.")`, "the sentence as a paragraph.")}
       ${example("Several things: text, then a number, then more text:", `wettest_day = 38\nst.write("The wettest day had", wettest_day, "mm of rain.")`, "The wettest day had <code>38</code> mm of rain. (Numbers are shown in a small grey box.)")}
       <p>Text can use simple formatting: <code>**bold**</code> and <code>*italics*</code>.</p>
       ${watch([
         "Separate the things with commas. Joining text and a number with <code>+</code>, like <code>\"Total: \" + 38</code>, gives a <code>TypeError</code>.",
+        "A list or a table goes on its own line underneath.",
         "Each <code>st.write</code> starts a new line on the page, in the order the lines run in your script.",
       ])}`,
   },

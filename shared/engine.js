@@ -12,17 +12,18 @@ import { CONCEPTS, CONCEPT_ORDER, EXERCISE_NAMES } from "./concepts.js";
 
 const STLITE_VERSION = "1.12.2";
 const STLITE_BASE = `https://cdn.jsdelivr.net/npm/@stlite/browser@${STLITE_VERSION}/build/`;
-const REQUIREMENTS = ["pandas", "plotly", "openpyxl"];
+// Defaults; an exercise can narrow them with "requirements" and "preload"
+// (module names the welcome app imports) in its page config.
+const DEFAULT_REQUIREMENTS = ["pandas", "plotly", "openpyxl"];
+const DEFAULT_PRELOAD = ["pandas", "plotly.express"];
 const PIP_LINE = "pip install streamlit pandas plotly openpyxl";
 const STORAGE_PREFIX = "streamlit-beginnings:";
 const SETTINGS_KEY = STORAGE_PREFIX + "settings"; // shared by all exercises
 
 // The first app stlite runs. It is never shown to students as code: it says
 // Python is ready and imports the heavy packages so the first real run is quick.
-const WELCOME_APP = `import streamlit as st
-import pandas
-import plotly.express
-
+const welcomeApp = (modules) => `import streamlit as st
+${modules.map((m) => `import ${m}\n`).join("")}
 st.info("Python is ready. Press **Run** to see your app.")
 `;
 
@@ -691,6 +692,7 @@ function resetProgress() {
   store.clear();
   state.view = 0;
   state.done = [];
+  state.seen = [];
   codes.main = steps[0].start;
   codes.try = tryIt ? tryIt.start : "";
   activeBuffer = "main";
@@ -965,13 +967,13 @@ async function startPython({ autorun }) {
   const mountPoint = el("div", { class: "stlite-mount" });
   ui.appHost.replaceChildren(mountPoint);
 
-  const files = { "app.py": WELCOME_APP };
+  const files = { "app.py": welcomeApp(cfg.preload || DEFAULT_PRELOAD) };
   for (const d of allDatasets) files[d.path] = { url: new URL(d.url, location.href).href };
 
   try {
     py.controller = stlite.mount({
       entrypoint: "app.py",
-      requirements: REQUIREMENTS,
+      requirements: cfg.requirements || DEFAULT_REQUIREMENTS,
       files,
       streamlitConfig: {
         "server.runOnSave": true,
@@ -1050,7 +1052,15 @@ function loadFailed(err, cdnProblem) {
       : "Something went wrong while starting Python. Try again; if it keeps happening, reload the page or try another browser.");
   box.append(
     el("details", {}, el("summary", {}, "Show the technical details"), el("pre", {}, String(err?.stack || err?.message || err))),
-    el("div", { class: "btn-row" }, el("button", { class: "btn btn-small", type: "button", onclick: () => restartPython(true) }, "Try again")),
+    el("div", { class: "btn-row" }, el("button", { class: "btn btn-small", type: "button", onclick: () => {
+      // A failed module import stays failed for the life of the page, so reload.
+      if (cdnProblem) {
+        persist();
+        location.reload();
+      } else {
+        restartPython(true);
+      }
+    } }, "Try again")),
   );
 }
 
@@ -1092,6 +1102,10 @@ async function run() {
   } catch (err) {
     console.error(err);
     py.running = false;
+    clearTimeout(py.stuckTimer);
+    ui.runBtn.textContent = "▶ Run";
+    setStatus("error", "Python: couldn't run your code");
+    if (py.firstRunPending) finishLoading();
     showMessage("err", "Couldn't send your code to Python", "Press Stop / restart Python and try again.");
     return;
   }
@@ -1238,7 +1252,7 @@ async function showCompileError() {
   const msg = info?.msg || "invalid syntax";
   const { title, html } = explainError(`${type}: ${msg}`, info?.text || "");
   const body = el("div", { html });
-  addLineAndTrace(body, info?.line || null, (info?.text || `${type}: ${msg}`).trim());
+  addLineAndTrace(body, blankLine() || info?.line || null, (info?.text || `${type}: ${msg}`).trim());
   body.prepend(el("p", {}, "Python couldn't read your code, so your app below hasn't been updated."));
   lastErrorKey = "";
   showMessage("err", title, body);
@@ -1284,7 +1298,7 @@ function updateErrorHint() {
   lastErrorKey = key;
 
   const { title, html } = explainError(message, fullTrace);
-  const line = findLine(message, traceRows);
+  const line = blankLine() || findLine(message, traceRows);
   const body = el("div", { html });
   addLineAndTrace(body, line, fullTrace);
   showMessage("err", title, body);
@@ -1298,6 +1312,11 @@ function findLine(message, traceRows) {
   }
   const m = message.match(/app\.py, line (\d+)/) || message.match(/\bline (\d+)\b/);
   return m ? Number(m[1]) : null;
+}
+
+function blankLine() {
+  const index = py.lastCode.split("\n").findIndex((line) => /____/.test(line));
+  return index < 0 ? null : index + 1;
 }
 
 /**
@@ -1329,6 +1348,12 @@ function didYouMean(word, options) {
 }
 
 function explainError(message, fullTrace) {
+  const blankHint = {
+    title: "There's still a blank to fill in",
+    html: "<p>Your code still has a <code>____</code> from the hint. Replace each one with the right code, then press Run again.</p>",
+  };
+  if (blankLine()) return blankHint;
+
   // "SomeError: details", possibly with a module prefix such as
   // "streamlit.errors.StreamlitDuplicateElementId: ...". Any name counts,
   // not only ones ending in Error.
@@ -1354,12 +1379,7 @@ function explainError(message, fullTrace) {
     }
     case "NameError": {
       const name = (detail.match(/name '([^']+)' is not defined/) || [])[1] || "";
-      if (/^_{2,}$/.test(name)) {
-        return {
-          title: "There's still a blank to fill in",
-          html: "<p>Your code still has a <code>____</code> from the hint. Replace each one with the right code, then press Run again.</p>",
-        };
-      }
+      if (/^_{2,}$/.test(name)) return blankHint;
       const imports = { st: "import streamlit as st", pd: "import pandas as pd", px: "import plotly.express as px" };
       if (imports[name]) {
         return {

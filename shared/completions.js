@@ -67,6 +67,8 @@ const DF = [
   ["iloc", "iloc[row]", "Pick a row by its position: iloc[0] is the first"],
   ["mean", "mean()", "The average of each column"],
   ["sum", "sum()", "The total of each column"],
+  ["idxmax", "idxmax()", "The label of the biggest value"],
+  ["idxmin", "idxmin()", "The label of the smallest value"],
   ["round", "round(decimals)", "Round the numbers"],
   ["to_csv", "to_csv(index=False)", "The table as CSV text"],
 ];
@@ -135,19 +137,22 @@ function tableNames(code) {
   return names;
 }
 
-// True if the cursor is in a comment (a # outside any string on this line).
-function inComment(lineBefore) {
+// Track strings and comments on the current line.
+function lineContext(lineBefore) {
   let quote = null;
+  let escaped = false;
   for (const ch of lineBefore) {
     if (quote) {
-      if (ch === quote) quote = null;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === quote) quote = null;
     } else if (ch === '"' || ch === "'") {
       quote = ch;
     } else if (ch === "#") {
-      return true;
+      return "comment";
     }
   }
-  return false;
+  return quote;
 }
 
 // Places where a column name goes, ending just after the opening quote:
@@ -163,7 +168,8 @@ export function makeCompletionSource(getColumns) {
   return (context) => {
     const line = context.state.doc.lineAt(context.pos);
     const before = line.text.slice(0, context.pos - line.from);
-    if (inComment(before)) return null;
+    const lineState = lineContext(before);
+    if (lineState === "comment") return null;
 
     // Column names inside quotes.
     const col = before.match(COLUMN_CONTEXT);
@@ -178,8 +184,7 @@ export function makeCompletionSource(getColumns) {
     }
 
     // Anything else in a string is left alone.
-    const quotes = (before.match(/["']/g) || []).length;
-    if (quotes % 2 === 1) return null;
+    if (lineState) return null;
 
     // A list of values or column names: offer .tolist().
     const listy = before.match(/\.(?:unique\(\s*\)|columns)\s*\.\s*(\w*)$/);

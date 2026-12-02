@@ -1367,10 +1367,14 @@ function explainError(message, fullTrace) {
 
   switch (type) {
     case "KeyError": {
-      const name = detail.replace(/^['"]|['"]$/g, "");
+      const missing = detail.match(/\[(.*)\] not in index/) || detail.match(/None of \[Index\(\[(.*)\]/);
+      const name = (missing?.[1].match(/'([^']*)'/) || [])[1] ?? detail.replace(/^['"]|['"]$/g, "");
+      const column = !!missing || !!closest(name, allColumns());
       return {
-        title: `There's no column called "${name}"`,
-        html: `<p>A <code>KeyError</code> usually means you asked for a column that isn't in the table.</p>${didYouMean(name, allColumns())}${columnsHtml()}`,
+        title: `There's no ${column ? "column" : "key"} called "${name}"`,
+        html: column
+          ? `<p>A <code>KeyError</code> usually means you asked for a column that isn't in the table.</p>${didYouMean(name, allColumns())}${columnsHtml()}`
+          : `<p>A <code>KeyError</code> means the key wasn't found. Check the spelling and capital letters. If it is a column name, check the columns in your table.</p>${columnsHtml()}`,
       };
     }
     case "FileNotFoundError": {

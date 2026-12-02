@@ -1014,7 +1014,10 @@ async function startPython({ autorun }) {
     // the student's run. If that signal never arrives, carry on anyway.
     py.autorun = autorun;
     py.awaitingWelcome = true;
-    py.welcomeTimer = setTimeout(welcomeDone, 25000);
+    py.welcomeTimer = setTimeout(() => {
+      console.warn("Welcome app did not report script_finished within 25 seconds; continuing anyway.");
+      welcomeDone();
+    }, 25000);
   });
 }
 
@@ -1310,7 +1313,7 @@ function findLine(message, traceRows) {
     const m = traceRows[i].match(/app\.py", line (\d+)/);
     if (m) return Number(m[1]);
   }
-  const m = message.match(/app\.py, line (\d+)/) || message.match(/\bline (\d+)\b/);
+  const m = message.match(/app\.py, line (\d+)/);
   return m ? Number(m[1]) : null;
 }
 

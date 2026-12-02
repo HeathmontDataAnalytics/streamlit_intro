@@ -332,7 +332,6 @@ body.exercise { overflow: hidden; }
 .pane-resizer {
   position: relative;
   z-index: 2;
-  grid-row: 1;
   cursor: col-resize;
   touch-action: none;
   outline-offset: -3px;

@@ -311,8 +311,117 @@ function buildLayout() {
     el("div", { class: "pane-body" }, ui.messages, ui.appHost, ui.loading),
   );
 
-  const main = el("main", { class: "workspace", id: "main" }, stepsPane, editorPane, appPane);
+  const stepsEditorResizer = el("div", {
+    class: "pane-resizer pane-resizer-steps",
+    role: "separator",
+    tabindex: "0",
+    "aria-label": "Resize instructions and editor panes",
+    "aria-orientation": "vertical",
+    "aria-valuemin": "0",
+    "aria-valuemax": "100",
+    "aria-valuenow": "50",
+    "aria-controls": "pane-steps pane-editor",
+  });
+  const editorAppResizer = el("div", {
+    class: "pane-resizer pane-resizer-app",
+    role: "separator",
+    tabindex: "0",
+    "aria-label": "Resize editor and app panes",
+    "aria-orientation": "vertical",
+    "aria-valuemin": "0",
+    "aria-valuemax": "100",
+    "aria-valuenow": "50",
+    "aria-controls": "pane-editor pane-app",
+  });
+  stepsPane.id = "pane-steps";
+  editorPane.id = "pane-editor";
+  appPane.id = "pane-app";
+
+  const main = el("main", { class: "workspace", id: "main" },
+    stepsPane, stepsEditorResizer, editorPane, editorAppResizer, appPane);
+  setupPaneResizers(main, stepsEditorResizer, editorAppResizer);
   document.body.prepend(el("a", { class: "skip-link", href: "#main" }, "Skip to the exercise"), topbar, main);
+}
+
+function setupPaneResizers(workspace, stepsEditorResizer, editorAppResizer) {
+  const compact = window.matchMedia("(max-width: 759px)");
+  const tablet = window.matchMedia("(max-width: 1199px)");
+
+  function layoutMode() {
+    return compact.matches ? "compact" : tablet.matches ? "tablet" : "wide";
+  }
+
+  function layoutInfo(resizer) {
+    const mode = layoutMode();
+    const isAppResizer = resizer === editorAppResizer;
+    if (mode === "compact") return null;
+    if (mode === "tablet" && isAppResizer) {
+      return { axis: "y", indexes: [0, 2], pair: [0, 1], minima: [220, 240] };
+    }
+    return mode === "wide"
+      ? { axis: "x", indexes: [0, 2, 4], pair: isAppResizer ? [1, 2] : [0, 1], minima: [290, 340, 360] }
+      : { axis: "x", indexes: [0, 2], pair: [0, 1], minima: [280, 360] };
+  }
+
+  function resizeBy(resizer, delta, initialTracks) {
+    const info = layoutInfo(resizer);
+    if (!info) return;
+    const current = initialTracks || getComputedStyle(workspace)[info.axis === "x" ? "gridTemplateColumns" : "gridTemplateRows"]
+      .split(" ").map((track) => parseFloat(track));
+    const sizes = info.indexes.map((index) => current[index]);
+    const [left, right] = info.pair;
+    const applied = Math.max(info.minima[left] - sizes[left], Math.min(delta, sizes[right] - info.minima[right]));
+    sizes[left] += applied;
+    sizes[right] -= applied;
+    const template = [];
+    sizes.forEach((size, i) => {
+      if (i) template.push("12px");
+      template.push(`minmax(${info.minima[i]}px, ${size}fr)`);
+    });
+    workspace.style[info.axis === "x" ? "gridTemplateColumns" : "gridTemplateRows"] = template.join(" ");
+    resizer.setAttribute("aria-valuenow", String(Math.round(sizes[left] / (sizes[left] + sizes[right]) * 100)));
+  }
+
+  function connect(resizer) {
+    resizer.addEventListener("pointerdown", (event) => {
+      const info = layoutInfo(resizer);
+      if (!info || event.button !== 0) return;
+      event.preventDefault();
+      const start = info.axis === "x" ? event.clientX : event.clientY;
+      const initialTracks = getComputedStyle(workspace)[info.axis === "x" ? "gridTemplateColumns" : "gridTemplateRows"]
+        .split(" ").map((track) => parseFloat(track));
+      const move = (moveEvent) => {
+        const point = info.axis === "x" ? moveEvent.clientX : moveEvent.clientY;
+        resizeBy(resizer, point - start, initialTracks);
+      };
+      const stop = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", stop);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", stop, { once: true });
+    });
+
+    resizer.addEventListener("keydown", (event) => {
+      const info = layoutInfo(resizer);
+      if (!info) return;
+      const keys = info.axis === "y" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+      if (!keys.includes(event.key)) return;
+      event.preventDefault();
+      resizeBy(resizer, (event.key === keys[0] ? -1 : 1) * (event.shiftKey ? 40 : 16));
+    });
+  }
+
+  connect(stepsEditorResizer);
+  connect(editorAppResizer);
+  const modeChanged = () => {
+    workspace.style.removeProperty("grid-template-columns");
+    workspace.style.removeProperty("grid-template-rows");
+    stepsEditorResizer.setAttribute("aria-orientation", "vertical");
+    editorAppResizer.setAttribute("aria-orientation", tablet.matches ? "horizontal" : "vertical");
+  };
+  window.addEventListener("resize", modeChanged);
+  modeChanged();
 }
 
 function buildLoading() {
